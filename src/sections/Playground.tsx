@@ -151,8 +151,10 @@ export function Playground() {
 
               {/* Readout and view controls. On a narrow screen they cannot share the
                   foot of the scene without covering each other, so they form a bar
-                  beneath it; from md up they overlay the scene's foot. */}
-              <div className="flex flex-col gap-4 border-t border-ink/10 p-4 md:absolute md:inset-x-0 md:bottom-0 md:flex-row md:items-end md:justify-between md:border-t-0 md:p-0">
+                  beneath it; from md up they overlay the scene's foot. Clipped here on
+                  narrow screens: a caption's soft dark pool is wider than its text and
+                  would otherwise widen the page. */}
+              <div className="relative flex flex-col gap-4 overflow-hidden border-t border-ink/10 p-4 md:absolute md:inset-x-0 md:bottom-0 md:flex-row md:items-end md:justify-between md:overflow-visible md:border-t-0 md:p-0">
                 <dl className="caption pointer-events-none grid grid-cols-[auto_auto] gap-x-5 gap-y-1 md:p-5">
                   {readout.map(([name, value]) => (
                     <div key={name} className="contents">

@@ -1,24 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 
-export function prefersReducedMotionNow() {
-  return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-}
-
-/** Live media-query hook. */
-export function useMediaQuery(query: string) {
-  const [matches, setMatches] = useState(() =>
-    typeof window !== 'undefined' ? window.matchMedia(query).matches : false,
-  )
-  useEffect(() => {
-    const mql = window.matchMedia(query)
-    const update = () => setMatches(mql.matches)
-    update()
-    mql.addEventListener('change', update)
-    return () => mql.removeEventListener('change', update)
-  }, [query])
-  return matches
-}
-
 /**
  * Two-stage viewport awareness for heavy canvases.
  * `near`   → inside a generous margin: mount the canvas (allocate the context).

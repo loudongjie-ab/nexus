@@ -10,39 +10,6 @@
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>NEXUS — Beyond Reality</title>
-    <script>
-      // TEMP-DEV-HOOK: collects console errors during development. Removed before delivery.
-      window.__nexusErrors = [];
-      (function () {
-        var push = function (kind, msg) {
-          window.__nexusErrors.push(kind + ': ' + String(msg).slice(0, 1800));
-        };
-        window.addEventListener('error', function (e) {
-          push('error', (e.message || '') + ' @' + (e.filename || '') + ':' + (e.lineno || ''));
-        });
-        window.addEventListener('unhandledrejection', function (e) {
-          push('rejection', e.reason && (e.reason.stack || e.reason.message || e.reason));
-        });
-        ['error', 'warn'].forEach(function (level) {
-          var orig = console[level];
-          console[level] = function () {
-            var text = Array.prototype.map
-              .call(arguments, function (a) {
-                try {
-                  if (typeof a === 'string') return a;
-                  if (a && a.stack) return String(a.stack);
-                  return typeof a === 'object' ? JSON.stringify(a).slice(0, 300) : String(a);
-                } catch (err) {
-                  return String(a);
-                }
-              })
-              .join(' ');
-            push('console.' + level, text);
-            orig.apply(console, arguments);
-          };
-        });
-      })();
-    </script>
     <style>
       html,
       body {
