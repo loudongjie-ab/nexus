@@ -1,5 +1,5 @@
 import { useGSAP } from '@gsap/react'
-import { type ReactNode, useRef } from 'react'
+import { type ReactNode, useMemo, useRef } from 'react'
 import { useAppStore } from '../store/app'
 import { gsap } from '../lib/gsap'
 
@@ -55,7 +55,20 @@ export function Reveal({ children, className, delay = 0, y = 36, stagger = 0.09,
 /**
  * A heading whose words rise out of masks when it enters the viewport.
  * The words are decorative copies; the accessible name is the plain text.
+ *
+ * Chinese has no spaces between words, so the copy is split into characters
+ * instead: the same masked rise then reads the same way in both languages.
  */
+const CJK = /[\u3400-\u9fff\u3040-\u30ff\uac00-\ud7af]/
+
+function splitTokens(text: string): { tokens: string[]; spaced: boolean } {
+  const trimmed = text.trim()
+  if (!trimmed) return { tokens: [], spaced: true }
+  const spaced = /\s/.test(trimmed)
+  if (!spaced && CJK.test(trimmed)) return { tokens: [...trimmed], spaced: false }
+  return { tokens: trimmed.split(/\s+/), spaced }
+}
+
 export function MaskedWords({
   text,
   className,
@@ -71,6 +84,7 @@ export function MaskedWords({
 }) {
   const ref = useRef<HTMLHeadingElement>(null)
   const reduced = useAppStore((s) => s.reduced)
+  const { tokens, spaced } = useMemo(() => splitTokens(text), [text])
 
   useGSAP(
     () => {
@@ -85,17 +99,20 @@ export function MaskedWords({
         scrollTrigger: { trigger: ref.current, start },
       })
     },
-    { scope: ref, dependencies: [reduced, text, delay, start] },
+    // `text` is deliberately not a dependency: switching language must swap the
+    // words in place, not replay the entrance animation on a heading the visitor
+    // has already read.
+    { scope: ref, dependencies: [reduced, delay, start] },
   )
 
   return (
     <Tag ref={ref} className={className} aria-label={text}>
-      {text.split(' ').map((word, i) => (
+      {tokens.map((word, i) => (
         <span key={i} aria-hidden className="inline-block overflow-hidden pb-[0.12em] -mb-[0.12em] align-bottom">
           <span data-word className="inline-block will-change-transform">
             {word}
           </span>
-          {i < text.split(' ').length - 1 ? '\u00a0' : ''}
+          {spaced && i < tokens.length - 1 ? '\u00a0' : ''}
         </span>
       ))}
     </Tag>

@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { MaskedWords, Reveal, Rule } from '../components/Reveal'
 import { WorkSceneHost } from '../components/WorkSceneHost'
-import { site } from '../data/site'
-import { works, type Work } from '../data/works'
+import { type Work } from '../data/works'
 import { gsap } from '../lib/gsap'
+import { useSite, useUI, useWorks } from '../lib/i18n'
 import { useAppStore } from '../store/app'
 
 /**
@@ -25,6 +25,7 @@ function WorkCard({ work, index }: { work: Work; index: number }) {
   const cover = useRef<HTMLButtonElement>(null)
   const openWork = useAppStore((s) => s.openWork)
   const reduced = useAppStore((s) => s.reduced)
+  const ui = useUI()
   const layout = LAYOUT[index]
   // When the text sits left of its cover it reads right-aligned, towards the image.
   const mirrored = layout.info.includes('col-start-1')
@@ -123,7 +124,7 @@ function WorkCard({ work, index }: { work: Work; index: number }) {
           ref={cover}
           type="button"
           onClick={open}
-          aria-label={`Open ${work.title}`}
+          aria-label={`${ui.works.openAria} ${work.title}`}
           data-cursor={work.cursor}
           data-work-id={work.id}
           className="work-cover relative block w-full overflow-hidden bg-abyss will-change-transform"
@@ -169,7 +170,7 @@ function WorkCard({ work, index }: { work: Work; index: number }) {
               className="work-open eyebrow inline-flex items-center gap-3 text-ink"
             >
               <span className="relative inline-block">
-                OPEN WORK
+                {ui.works.open}
                 <span
                   aria-hidden
                   className="work-open-line absolute -bottom-1.5 left-0 h-px w-full bg-chrome"
@@ -187,15 +188,21 @@ function WorkCard({ work, index }: { work: Work; index: number }) {
 }
 
 export function Works() {
+  const site = useSite()
+  const ui = useUI()
+  const works = useWorks()
   return (
     <section id="works" className="relative z-[2] bg-void pb-[16vh] pt-[15vh]" aria-label={site.works.title}>
       <div className="gutter">
         <header className="grid grid-cols-12 items-end gap-x-6 gap-y-6">
           <Reveal className="col-span-12 md:col-span-2">
             <p data-reveal className="eyebrow text-chrome">
-              SELECTED
-              <br />
-              WORKS — 06
+              {ui.works.eyebrow.map((line, i) => (
+                <span key={line}>
+                  {i > 0 && <br />}
+                  {line}
+                </span>
+              ))}
             </p>
           </Reveal>
           <Reveal className="col-span-12 md:col-span-7">
@@ -210,7 +217,7 @@ export function Works() {
               {site.works.subtitle}
             </p>
             <p data-reveal className="mt-4 text-[15px] leading-[1.8] text-mist md:text-right">
-              Six experiments, six different materials. Every cover below is rendered live: move across one and it answers.
+              {ui.works.lead}
             </p>
           </Reveal>
         </header>

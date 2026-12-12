@@ -1,6 +1,6 @@
-import { useEffect, useRef } from 'react'
+﻿import { useEffect, useRef } from 'react'
 import { MaskedWords, Reveal, Rule } from '../components/Reveal'
-import { site } from '../data/site'
+import { useSite, useUI } from '../lib/i18n'
 import { gsap } from '../lib/gsap'
 import { useAppStore } from '../store/app'
 
@@ -153,6 +153,8 @@ function Capability({ index, label, note, order }: { index: string; label: strin
 }
 
 export function About() {
+  const site = useSite()
+  const ui = useUI()
   const about = site.about
   const tags = useRef<HTMLDivElement>(null)
   const reduced = useAppStore((s) => s.reduced)
@@ -186,7 +188,7 @@ export function About() {
           <div className="col-span-12 md:sticky md:top-28 md:col-span-6 md:self-start">
             <Reveal>
               <p data-reveal className="eyebrow text-chrome">
-                ABOUT THE CREATOR — 04
+                {ui.about.eyebrow}
               </p>
               <MaskedWords
                 as="h2"
@@ -198,11 +200,11 @@ export function About() {
             {/* Replace everything in brackets in src/data/site.ts */}
             <Reveal className="mt-12">
               <dl data-reveal className="grid grid-cols-[auto_1fr] gap-x-8 gap-y-3">
-                <dt className="eyebrow">NAME</dt>
+                <dt className="eyebrow">{ui.about.name}</dt>
                 <dd className="font-display text-sm tracking-[0.06em] text-ink">{about.creator.name}</dd>
-                <dt className="eyebrow">ROLE</dt>
+                <dt className="eyebrow">{ui.about.role}</dt>
                 <dd className="font-display text-sm tracking-[0.06em] text-ink">{about.creator.role}</dd>
-                <dt className="eyebrow">BASED IN</dt>
+                <dt className="eyebrow">{ui.about.basedIn}</dt>
                 <dd className="font-display text-sm tracking-[0.06em] text-ink">{about.creator.location}</dd>
               </dl>
               <p data-reveal className="mt-8 max-w-[44ch] font-display text-[clamp(1.15rem,1.6vw,1.5rem)] leading-[1.5] text-chrome">
@@ -217,7 +219,7 @@ export function About() {
           <div className="col-span-12 md:col-span-6">
             <Reveal>
               <p data-reveal className="eyebrow mb-8 text-chrome">
-                WHAT I DO
+                {ui.about.whatIDo}
               </p>
             </Reveal>
             <ul className="border-b border-ink/12">
@@ -228,7 +230,7 @@ export function About() {
 
             <div ref={tags} className="mt-12">
               <Rule />
-              <p className="eyebrow mt-8 text-chrome">TOOLS & MATERIALS</p>
+              <p className="eyebrow mt-8 text-chrome">{ui.about.tools}</p>
               <ul className="mt-5 flex flex-wrap gap-2">
                 {about.skills.map((skill) => (
                   <li key={skill}>

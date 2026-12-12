@@ -1,7 +1,7 @@
 import { useMemo, useRef } from 'react'
 import { MaskedWords, Reveal } from '../components/Reveal'
-import { site } from '../data/site'
 import { gsap, scrollToTarget } from '../lib/gsap'
+import { useSite, useUI } from '../lib/i18n'
 import { useAppStore } from '../store/app'
 
 type LinkSpec = { label: string; handle: string; href: string }
@@ -14,6 +14,7 @@ type LinkSpec = { label: string; handle: string; href: string }
 function FlowLink({ link }: { link: LinkSpec }) {
   const ref = useRef<HTMLAnchorElement & HTMLSpanElement>(null)
   const reduced = useAppStore((s) => s.reduced)
+  const ui = useUI()
   const chars = useMemo(() => [...link.handle], [link.handle])
 
   const wave = () => {
@@ -50,7 +51,7 @@ function FlowLink({ link }: { link: LinkSpec }) {
               rel={link.href.startsWith('mailto:') ? undefined : 'noreferrer noopener'}
               onPointerEnter={wave}
               onFocus={wave}
-              data-cursor="OPEN"
+              data-cursor={ui.contact.open}
               className="font-display text-[clamp(1.5rem,3.4vw,3.25rem)] font-medium leading-[1.1] tracking-[-0.03em] text-ink transition-colors duration-500 hover:text-chrome"
             >
               {text}
@@ -65,7 +66,7 @@ function FlowLink({ link }: { link: LinkSpec }) {
                 {text}
               </span>
               <span className="mt-2 block font-display text-[10px] tracking-[0.22em] text-mist/70 transition-opacity duration-500 md:opacity-0 md:group-hover/link:opacity-100">
-                NOT LINKED YET — SET THE URL IN src/data/site.ts
+                {ui.contact.notLinked}
               </span>
             </>
           )}
@@ -79,6 +80,8 @@ function FlowLink({ link }: { link: LinkSpec }) {
 }
 
 export function Contact() {
+  const site = useSite()
+  const ui = useUI()
   const contact = site.contact
   const reduced = useAppStore((s) => s.reduced)
 
@@ -93,7 +96,7 @@ export function Contact() {
       <div className="gutter relative">
         <Reveal>
           <p data-reveal className="eyebrow text-chrome">
-            CONTACT — 05
+            {ui.contact.eyebrow}
           </p>
         </Reveal>
         <Reveal className="mt-8">
@@ -113,7 +116,7 @@ export function Contact() {
           <FlowLink link={contact.email} />
           <div className="border-t border-ink/12 py-6 md:py-7">
             <div className="grid grid-cols-12 gap-x-4 gap-y-4">
-              <p className="eyebrow col-span-12 text-chrome md:col-span-3">SOCIAL MEDIA</p>
+              <p className="eyebrow col-span-12 text-chrome md:col-span-3">{ui.contact.socialMedia}</p>
               <div className="col-span-12 flex flex-wrap items-baseline gap-x-8 gap-y-5 md:col-span-9">
                 {contact.social.map((social) => (
                   <div key={social.label} className="group/link">
@@ -132,12 +135,12 @@ export function Contact() {
           <p className="eyebrow">{site.footer.left}</p>
           <button
             type="button"
-            data-cursor="TOP"
+            data-cursor={ui.contact.top}
             data-magnetic
             onClick={() => scrollToTarget(0, reduced)}
             className="eyebrow text-ink"
           >
-            BACK TO TOP ↑
+            {ui.contact.backToTop}
           </button>
           <p className="eyebrow">{site.footer.right}</p>
         </footer>
@@ -150,6 +153,7 @@ export function Contact() {
 function FlowLinkInline({ link }: { link: LinkSpec }) {
   const ref = useRef<HTMLAnchorElement & HTMLSpanElement>(null)
   const reduced = useAppStore((s) => s.reduced)
+  const ui = useUI()
   const chars = useMemo(() => [...link.handle], [link.handle])
 
   const wave = () => {
@@ -184,7 +188,7 @@ function FlowLinkInline({ link }: { link: LinkSpec }) {
         rel="noreferrer noopener"
         onPointerEnter={wave}
         onFocus={wave}
-        data-cursor="OPEN"
+        data-cursor={ui.contact.open}
         className={`${cls} text-ink hover:text-chrome`}
       >
         {text}
@@ -195,7 +199,7 @@ function FlowLinkInline({ link }: { link: LinkSpec }) {
     <span
       aria-disabled="true"
       onPointerEnter={wave}
-      title="Set the URL in src/data/site.ts"
+      title={ui.contact.notLinked}
       className={`${cls} cursor-default text-mist hover:text-chrome`}
     >
       {text}

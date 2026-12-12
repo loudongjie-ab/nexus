@@ -1,10 +1,8 @@
 import { useGSAP } from '@gsap/react'
 import { useEffect, useRef, useState } from 'react'
-import { site } from '../data/site'
 import { gsap } from '../lib/gsap'
+import { useSite, useUI } from '../lib/i18n'
 import { useAppStore } from '../store/app'
-
-const STAGES = ['CALIBRATING SPACE', 'GATHERING PARTICLES', 'CONDENSING MATTER', 'READY']
 
 /**
  * Black screen → counting digits → the world takes over.
@@ -15,6 +13,8 @@ export function Preloader() {
   const phase = useAppStore((s) => s.phase)
   const reduced = useAppStore((s) => s.reduced)
   const [gone, setGone] = useState(false)
+  const site = useSite()
+  const ui = useUI()
   const root = useRef<HTMLDivElement>(null)
   const digits = useRef<HTMLSpanElement>(null)
   const rule = useRef<HTMLDivElement>(null)
@@ -25,6 +25,7 @@ export function Preloader() {
     let raf = 0
     let shown = 0
     let fontsReady = false
+    const stages = ui.loader.stages
     const started = performance.now()
     const deadline = started + 8000
     const fontsDone = () => {
@@ -35,7 +36,7 @@ export function Preloader() {
     const paint = (value: number) => {
       if (digits.current) digits.current.textContent = String(Math.round(value * 100)).padStart(3, '0')
       if (rule.current) rule.current.style.transform = `scaleX(${value})`
-      if (stage.current) stage.current.textContent = STAGES[Math.min(3, Math.floor(value * 4))]
+      if (stage.current) stage.current.textContent = stages[Math.min(3, Math.floor(value * 4))]
     }
 
     const tick = () => {
@@ -89,10 +90,10 @@ export function Preloader() {
 
   return (
     <div ref={root} className="fixed inset-0 z-[100] bg-void" role="status">
-      <span className="sr-only">Loading {site.name}</span>
+      <span className="sr-only">{ui.loader.aria}</span>
       <div data-loader="fade" className="gutter absolute inset-x-0 top-0 flex items-start justify-between pt-7 md:pt-9">
         <span className="font-display text-xs tracking-[0.42em] text-ink">{site.name}</span>
-        <span className="eyebrow">DIGITAL ART INSTALLATION</span>
+        <span className="eyebrow">{ui.loader.studio}</span>
       </div>
 
       <div className="absolute left-1/2 top-1/2 w-[min(72vw,34rem)] -translate-x-1/2 -translate-y-1/2">
@@ -109,7 +110,7 @@ export function Preloader() {
         </div>
         <div data-loader="fade" className="mt-5 flex items-center justify-between">
           <span ref={stage} className="eyebrow text-chrome">
-            {STAGES[0]}
+            {ui.loader.stages[0]}
           </span>
           <span className="eyebrow">{site.tagline}</span>
         </div>
@@ -117,7 +118,7 @@ export function Preloader() {
 
       <div data-loader="fade" className="gutter absolute inset-x-0 bottom-0 flex items-end justify-between pb-7 md:pb-9">
         <span className="eyebrow">{site.cornerLeft}</span>
-        <span className="eyebrow">BEYOND REALITY</span>
+        <span className="eyebrow">{ui.loader.bottom}</span>
       </div>
     </div>
   )

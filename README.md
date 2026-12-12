@@ -38,38 +38,69 @@ compiled out of production builds (`import.meta.env.DEV`), so `?nogl`,
 | `/?nogl` | Pretends WebGL is unavailable; shows every static fallback. |
 | `/?reduced` | Pretends `prefers-reduced-motion: reduce`; static hero, no scroll camera, short loader. |
 
+## Languages
+
+The site is fully bilingual (English / 简体中文). The header has one toggle
+button (`EN` ⇄ `中文`); the choice is stored in `localStorage` (`nexus.lang`) and
+also updates `<html lang>`, the document title and the meta description.
+
+First visit without a saved choice: a Chinese browser language gets Chinese,
+everything else gets English.
+
+All copy lives in parallel, typed data files — a missing translation fails
+`npm run typecheck` instead of shipping a half-translated page:
+
+| English | Chinese |
+| --- | --- |
+| `src/data/site.ts` | `src/data/site.zh.ts` |
+| `src/data/works.ts` | `src/data/works.zh.ts` (category, summary, description, medium, cursor) |
+| `src/data/i18n.ts` → `ui.en` | `src/data/i18n.ts` → `ui.zh` (nav, loader, buttons, a11y labels) |
+| `src/data/lab.ts` option labels | the same entries' `labelZh` |
+
+Components read copy through the hooks in `src/lib/i18n.ts`
+(`useSite`, `useWorks`, `useUI`, `useLang`), so switching language only changes
+words: animations and WebGL scenes are not restarted. When you edit one
+language, edit its counterpart — both files share the same TypeScript type.
+
 ## Content — everything editable lives in `src/data/`
 
-No component needs to change to update the copy. The three files are typed, so
+No component needs to change to update the copy. The data files are typed, so
 `npm run typecheck` catches a broken edit.
 
-### `src/data/site.ts`
+### `src/data/site.ts` (and `site.zh.ts`)
 
 Site-wide text and links: name, tagline, navigation, universe chapters, work
 section titles, about section (six capabilities, skills), contact section and
 footer.
 
-Everything personal is an obvious placeholder in `[BRACKETS]`:
+Everything personal is an obvious placeholder in `[BRACKETS]` (Chinese uses
+`[占位符]`):
 
 - `about.creator` — name, role, location, statement, bio
 - `contact.email`, `contact.social[]`, `contact.portfolio` — `href: ''` renders
   the handle as an honest "not linked yet" state instead of a dead link. Fill
   in `href` and the entry becomes a real link with the hover letter-wave.
+- Social links are set up for Chinese platforms (WeChat, Weibo, Xiaohongshu,
+  Bilibili, Douyin). Add, remove or relabel entries in both `site.ts` and
+  `site.zh.ts`; WeChat has no public URL, so it stays an unlinked handle unless
+  you put a `weixin://` or QR-page link in `href`.
 
-### `src/data/works.ts`
+### `src/data/works.ts` (and `works.zh.ts`)
 
 The six works and their metadata: `id`, `index`, `title`, `category`,
 `summary`, `description`, `year`, `medium`, `accent`, cover `format`
-(`wide`/`tall`) and the cursor word. The live cover for each `id` is mapped in
-`src/three/covers/index.ts`; a new work needs both an entry here and a stage
-component there.
+(`wide`/`tall`) and the cursor word. Titles and years are the artwork's own name
+and stay the same in both languages; `works.zh.ts` translates the description
+fields. The live cover for each `id` is mapped in `src/three/covers/index.ts`; a
+new work needs both an entry here and a stage component there.
 
 ### `src/data/lab.ts`
 
 The laboratory's option lists and ranges — shape, colour scheme and lighting
 modes (with their real light rigs), particle and speed slider ranges, the
-default parameters and the `RESET` values. The control panel builds itself from
-this file, and the scene reads the same values, so the two never drift apart.
+default parameters and the `RESET` values. Every option carries an English
+`label` and a Chinese `labelZh`. The control panel builds itself from this file,
+and the scene reads the same values, so the two never drift apart.
 
 ## Project structure
 
@@ -80,13 +111,15 @@ src/
   main.tsx                    React root
   App.tsx                     page composition, root error boundary, scroll lock
   index.css                   Tailwind theme tokens, base styles, custom rules
-  data/                       site.ts, works.ts, lab.ts  (content)
-  store/                      app.ts (phase, device tier, active work),
+  data/                       site.ts + site.zh.ts, works.ts + works.zh.ts,
+                              lab.ts, i18n.ts  (copy, in both languages)
+  store/                      app.ts (phase, device tier, language, active work),
                               lab.ts (laboratory parameters)
   lib/
     device.ts                 device tier detection + quality budget per tier
     gsap.ts                   GSAP/ScrollTrigger setup (single registration)
     hooks.ts                  viewport-presence hook for heavy canvases
+    i18n.ts                   useSite / useWorks / useUI / useLang hooks
     pointer.ts, scenePointer.ts   pointer state for DOM and scenes
     math.ts, glsl.ts          shared helpers and GLSL snippets
   components/
@@ -133,5 +166,9 @@ src/
   harmless deprecation warning; it comes from the dependency, not this code.
 - WebGL 2 is required for the live scenes; the static fallbacks cover older
   browsers.
+- The two languages are maintained as parallel typed data files. `typecheck`
+  guarantees the same shape, not that both sides say the same thing: when you
+  edit one language, edit its counterpart.
 - The artwork concept, copy and the placeholder profile are intentionally
-  generic: replace `src/data/site.ts` before publishing.
+  generic: replace `src/data/site.ts` and `src/data/site.zh.ts` before
+  publishing.

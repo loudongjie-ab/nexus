@@ -1,30 +1,31 @@
 import type { NoiseParams } from '../three/LiquidMaterial'
+import type { Lang } from './i18n'
 
 export type Shape = 'sphere' | 'torus' | 'icosahedron' | 'blob'
 export type Scheme = 'ion' | 'aurora' | 'silver' | 'rainbow'
 export type LightMode = 'studio' | 'aurora' | 'void' | 'prism'
 
-export type Option<T extends string> = { value: T; label: string }
+export type Option<T extends string> = { value: T; label: string; labelZh: string }
 
 export const shapes: Option<Shape>[] = [
-  { value: 'sphere', label: 'SPHERE' },
-  { value: 'torus', label: 'TORUS' },
-  { value: 'icosahedron', label: 'ICOSAHEDRON' },
-  { value: 'blob', label: 'ABSTRACT BLOB' },
+  { value: 'sphere', label: 'SPHERE', labelZh: '球体' },
+  { value: 'torus', label: 'TORUS', labelZh: '圆环' },
+  { value: 'icosahedron', label: 'ICOSAHEDRON', labelZh: '二十面体' },
+  { value: 'blob', label: 'ABSTRACT BLOB', labelZh: '抽象团块' },
 ]
 
 export const schemes: Option<Scheme>[] = [
-  { value: 'ion', label: 'ELECTRIC BLUE' },
-  { value: 'aurora', label: 'AURORA PURPLE' },
-  { value: 'silver', label: 'LIQUID SILVER' },
-  { value: 'rainbow', label: 'CYBER RAINBOW' },
+  { value: 'ion', label: 'ELECTRIC BLUE', labelZh: '电光蓝' },
+  { value: 'aurora', label: 'AURORA PURPLE', labelZh: '极光紫' },
+  { value: 'silver', label: 'LIQUID SILVER', labelZh: '液态银' },
+  { value: 'rainbow', label: 'CYBER RAINBOW', labelZh: '赛博虹彩' },
 ]
 
 export const lightModes: Option<LightMode>[] = [
-  { value: 'studio', label: 'STUDIO' },
-  { value: 'aurora', label: 'AURORA RIM' },
-  { value: 'void', label: 'BACKLIT VOID' },
-  { value: 'prism', label: 'PRISM ORBIT' },
+  { value: 'studio', label: 'STUDIO', labelZh: '影棚光' },
+  { value: 'aurora', label: 'AURORA RIM', labelZh: '极光轮廓' },
+  { value: 'void', label: 'BACKLIT VOID', labelZh: '背光虚空' },
+  { value: 'prism', label: 'PRISM ORBIT', labelZh: '棱镜轨道' },
 ]
 
 export const particleRange = { min: 0, max: 12000, step: 500 }
@@ -60,8 +61,8 @@ export const labDefaults = {
   speed: 1,
 }
 
-export const labelOf = <T extends string>(options: Option<T>[], value: T) =>
-  options.find((o) => o.value === value)?.label ?? value
+export const labelOf = <T extends string>(options: Option<T>[], value: T, lang: Lang = 'en') =>
+  (lang === 'zh' ? options.find((o) => o.value === value)?.labelZh : options.find((o) => o.value === value)?.label) ?? value
 
 export type SchemeColors = {
   /** Colour of the cooler half of the inner light. */

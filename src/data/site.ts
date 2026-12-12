@@ -25,6 +25,8 @@ export const site = {
 
   universe: {
     title: 'ENTER THE DIGITAL UNIVERSE',
+    /** Three display lines; the fallback and the pinned frame both use them. */
+    titleLines: ['ENTER THE', 'DIGITAL', 'UNIVERSE'],
     intro: 'Leave the installation behind. What follows is a space with no floor and no horizon.',
     chapters: [
       {
@@ -96,9 +98,11 @@ export const site = {
     // unconfigured placeholder instead of pointing somewhere that does not exist.
     email: { label: 'EMAIL', handle: '[YOUR@EMAIL.COM]', href: '' },
     social: [
-      { label: 'INSTAGRAM', handle: '[@YOUR_HANDLE]', href: '' },
-      { label: 'X / TWITTER', handle: '[@YOUR_HANDLE]', href: '' },
-      { label: 'BEHANCE', handle: '[@YOUR_HANDLE]', href: '' },
+      { label: 'WECHAT', handle: '[WECHAT ID]', href: '' },
+      { label: 'WEIBO', handle: '[@YOUR_WEIBO]', href: '' },
+      { label: 'XIAOHONGSHU', handle: '[@YOUR_XIAOHONGSHU]', href: '' },
+      { label: 'BILIBILI', handle: '[YOUR_BILIBILI_UID]', href: '' },
+      { label: 'DOUYIN', handle: '[@YOUR_DOUYIN]', href: '' },
     ] as ExternalLink[],
     portfolio: { label: 'PORTFOLIO', handle: '[YOUR-PORTFOLIO.COM]', href: '' } as ExternalLink,
   },

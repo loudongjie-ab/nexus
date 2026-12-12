@@ -1,13 +1,15 @@
 import { useGSAP } from '@gsap/react'
 import { useEffect, useRef, useState } from 'react'
-import { site } from '../data/site'
 import { gsap, scrollToTarget } from '../lib/gsap'
+import { useSite, useUI } from '../lib/i18n'
 import { useAppStore } from '../store/app'
 
 /** Full-screen menu for small screens: a sheet that unrolls and staggered links. */
 function MenuOverlay({ open, onNavigate }: { open: boolean; onNavigate: (href: string) => void }) {
   const [mounted, setMounted] = useState(open)
   const reduced = useAppStore((s) => s.reduced)
+  const site = useSite()
+  const ui = useUI()
   const sheet = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -52,11 +54,12 @@ function MenuOverlay({ open, onNavigate }: { open: boolean; onNavigate: (href: s
 
   return (
     <div
+      id="site-menu"
       ref={sheet}
       className="gutter fixed inset-0 z-50 flex flex-col bg-void pb-8 pt-24"
       style={reduced ? undefined : { clipPath: 'inset(0 0 100% 0)' }}
     >
-      <nav className="flex flex-1 flex-col justify-center gap-1" aria-label="Menu">
+      <nav className="flex flex-1 flex-col justify-center gap-1" aria-label={ui.nav.menu}>
         {site.nav.map((link, i) => (
           <div key={link.href} className="overflow-hidden">
             <a
@@ -87,6 +90,9 @@ export function Nav() {
   const reduced = useAppStore((s) => s.reduced)
   const menuOpen = useAppStore((s) => s.menuOpen)
   const setMenuOpen = useAppStore((s) => s.setMenuOpen)
+  const toggleLang = useAppStore((s) => s.toggleLang)
+  const site = useSite()
+  const ui = useUI()
   const ref = useRef<HTMLElement>(null)
 
   // The navigation is the last thing to arrive in the opening sequence. It keys
@@ -132,33 +138,46 @@ export function Nav() {
           {site.name}
         </a>
 
-        <nav className="hidden items-center gap-9 md:flex" aria-label="Primary">
-          {site.nav.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              onClick={(e) => {
-                e.preventDefault()
-                go(link.href)
-              }}
-              className="nav-link eyebrow transition-colors duration-500 hover:text-ink"
-              data-cursor="link"
-            >
-              {link.label}
-            </a>
-          ))}
-        </nav>
+        <div className="flex items-center gap-6 md:gap-9">
+          <nav className="hidden items-center gap-9 md:flex" aria-label={ui.nav.primary}>
+            {site.nav.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                onClick={(e) => {
+                  e.preventDefault()
+                  go(link.href)
+                }}
+                className="nav-link eyebrow transition-colors duration-500 hover:text-ink"
+                data-cursor="link"
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
 
-        <button
-          type="button"
-          className="eyebrow text-ink md:hidden"
-          aria-expanded={menuOpen}
-          aria-controls="site-menu"
-          onClick={() => setMenuOpen(!menuOpen)}
-          data-cursor="link"
-        >
-          {menuOpen ? 'CLOSE' : 'MENU'}
-        </button>
+          <button
+            type="button"
+            onClick={toggleLang}
+            aria-label={ui.nav.switchLanguage}
+            data-cursor="link"
+            className="nav-link eyebrow text-ink transition-colors duration-500 hover:text-ink"
+          >
+            {ui.nav.languageName}
+          </button>
+
+          <button
+            type="button"
+            className="eyebrow text-ink md:hidden"
+            aria-expanded={menuOpen}
+            aria-controls="site-menu"
+            aria-label={menuOpen ? ui.nav.closeMenu : ui.nav.openMenu}
+            onClick={() => setMenuOpen(!menuOpen)}
+            data-cursor="link"
+          >
+            {menuOpen ? ui.nav.close : ui.nav.menu}
+          </button>
+        </div>
       </header>
 
       <MenuOverlay open={menuOpen} onNavigate={go} />

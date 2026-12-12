@@ -1,8 +1,8 @@
 import { useGSAP } from '@gsap/react'
 import { useRef } from 'react'
-import { site } from '../data/site'
 import { clamp } from '../lib/math'
 import { gsap } from '../lib/gsap'
+import { useSite, useUI } from '../lib/i18n'
 import { intro, useAppStore } from '../store/app'
 import { PITCH_LIMIT, heroDrag } from '../three/world/shared'
 
@@ -23,6 +23,8 @@ export function Hero() {
   const phase = useAppStore((s) => s.phase)
   const reduced = useAppStore((s) => s.reduced)
   const setPhase = useAppStore((s) => s.setPhase)
+  const site = useSite()
+  const ui = useUI()
   // The headline normally stands inside the WebGL scene. When that scene is
   // missing, the page would lose its title, so it is set here instead.
   const worldLive = useAppStore((s) => s.webgl && !s.worldFailed)
@@ -97,8 +99,8 @@ export function Hero() {
     <section
       id="home"
       ref={ref}
-      data-cursor="DRAG"
-      aria-label="NEXUS — Beyond Reality"
+      data-cursor={ui.hero.drag}
+      aria-label={ui.hero.aria}
       className="gutter relative z-[2] flex h-svh min-h-[620px] select-none flex-col justify-end pb-7 md:pb-10"
       style={{ touchAction: 'pan-y' }}
       onPointerDown={onPointerDown}
@@ -123,9 +125,12 @@ export function Hero() {
       <div className="flex flex-col gap-7 md:flex-row md:items-end md:justify-between">
         <div data-hero="left" className="max-w-[34ch]">
           <p className="font-display text-[11px] leading-[2] tracking-[0.28em] text-mist md:text-xs">
-            AN EXPLORATION OF DIGITAL ART,
-            <br />
-            TECHNOLOGY AND IMAGINATION.
+            {ui.hero.intro.map((line, i) => (
+              <span key={line}>
+                {i > 0 && <br />}
+                {line}
+              </span>
+            ))}
           </p>
           <p className="eyebrow mt-7 text-chrome">{site.cornerLeft}</p>
         </div>

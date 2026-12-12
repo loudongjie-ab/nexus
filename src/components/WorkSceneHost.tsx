@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { quality } from '../lib/device'
 import { useViewportPresence } from '../lib/hooks'
+import { useUI } from '../lib/i18n'
 import { useScenePointer } from '../lib/scenePointer'
 import { selectPaused, useAppStore } from '../store/app'
 import { scenes } from '../three/covers'
@@ -9,11 +10,12 @@ import { SceneCanvas } from './SceneCanvas'
 
 /** Shown while WebGL is unavailable or a scene fails: the work's own light, frozen. */
 export function WorkFallback({ work }: { work: Work }) {
+  const ui = useUI()
   return (
     <div
       className="absolute inset-0"
       role="img"
-      aria-label={`${work.title} (static preview)`}
+      aria-label={ui.workFallback.staticPreview(work.title)}
       style={{
         background: `radial-gradient(70% 70% at 50% 45%, ${work.accent}38 0%, ${work.accent}16 40%, #050609 80%)`,
       }}

@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react'
+﻿import type { CSSProperties, ReactNode } from 'react'
 import {
   lightModes,
   particleRange,
@@ -8,6 +8,7 @@ import {
   speedRange,
   type Shape,
 } from '../data/lab'
+import { useLang, useUI } from '../lib/i18n'
 import { useLabStore } from '../store/lab'
 
 /* ------------------------------------------------------------------ atoms */
@@ -31,12 +32,13 @@ function Segmented<T extends string>({
   label,
   icon,
 }: {
-  options: { value: T; label: string }[]
+  options: { value: T; label: string; labelZh: string }[]
   value: T
   onChange: (next: T) => void
   label: string
   icon?: (value: T) => ReactNode
 }) {
+  const lang = useLang()
   return (
     <div role="group" aria-label={label} className="grid grid-cols-2 gap-2">
       {options.map((option) => (
@@ -49,7 +51,7 @@ function Segmented<T extends string>({
           className={`lab-option ${option.value === value ? 'is-active' : ''}`}
         >
           {icon?.(option.value)}
-          <span>{option.label}</span>
+          <span>{lang === 'zh' ? option.labelZh : option.label}</span>
         </button>
       ))}
     </div>
@@ -131,18 +133,20 @@ export function LabPanel() {
   const lab = useLabStore()
   const randomize = useLabStore((s) => s.randomize)
   const reset = useLabStore((s) => s.reset)
+  const ui = useUI()
+  const lang = useLang()
 
   return (
     <div className="border border-ink/10 bg-abyss/70">
       <div className="flex items-center justify-between border-b border-ink/10 px-5 py-4 md:px-6">
-        <p className="eyebrow text-chrome">CONTROL PANEL</p>
-        <p className="eyebrow">A — G</p>
+        <p className="eyebrow text-chrome">{ui.lab.panel.title}</p>
+        <p className="eyebrow">{ui.lab.panel.range}</p>
       </div>
 
       <div className="px-5 pb-6 md:px-6">
-        <Group index="A" title="SHAPE CONTROL">
+        <Group index="A" title={ui.lab.panel.shape}>
           <Segmented
-            label="Shape"
+            label={ui.lab.panel.shapeGroup}
             options={shapes}
             value={lab.shape}
             icon={(value) => SHAPE_GLYPH[value]}
@@ -150,9 +154,9 @@ export function LabPanel() {
           />
         </Group>
 
-        <Group index="B" title="COLOR CONTROL">
+        <Group index="B" title={ui.lab.panel.color}>
           <Segmented
-            label="Color"
+            label={ui.lab.panel.colorGroup}
             options={schemes}
             value={lab.scheme}
             icon={(value) => (
@@ -171,21 +175,21 @@ export function LabPanel() {
           />
         </Group>
 
-        <Group index="C" title="PARTICLE CONTROL">
+        <Group index="C" title={ui.lab.panel.particles}>
           <Slider
-            label="Particles"
+            label={ui.lab.panel.particlesSlider}
             value={lab.particles}
             min={particleRange.min}
             max={particleRange.max}
             step={particleRange.step}
-            display={lab.particles.toLocaleString('en-US')}
+            display={lab.particles.toLocaleString(lang === 'zh' ? 'zh-CN' : 'en-US')}
             onChange={(particles) => useLabStore.getState().patch({ particles })}
           />
         </Group>
 
-        <Group index="D" title="SPEED CONTROL">
+        <Group index="D" title={ui.lab.panel.speed}>
           <Slider
-            label="Speed"
+            label={ui.lab.panel.speedSlider}
             value={lab.speed}
             min={speedRange.min}
             max={speedRange.max}
@@ -195,9 +199,9 @@ export function LabPanel() {
           />
         </Group>
 
-        <Group index="E" title="LIGHTING CONTROL">
+        <Group index="E" title={ui.lab.panel.lighting}>
           <Segmented
-            label="Lighting"
+            label={ui.lab.panel.lightingGroup}
             options={lightModes}
             value={lab.light}
             onChange={(light) => useLabStore.getState().patch({ light })}
@@ -208,19 +212,21 @@ export function LabPanel() {
           <div>
             <p className="eyebrow mb-4">
               <span className="mr-3 text-chrome">F</span>
-              <span className="sr-only">Randomize</span>GENERATE
+              <span className="sr-only">{ui.lab.panel.randomize}</span>
+              {ui.lab.panel.generate}
             </p>
             <button type="button" onClick={randomize} data-magnetic className="lab-btn lab-btn--primary">
-              RANDOMIZE
+              {ui.lab.panel.randomize}
             </button>
           </div>
           <div>
             <p className="eyebrow mb-4">
               <span className="mr-3 text-chrome">G</span>
-              <span className="sr-only">Reset</span>RESTORE
+              <span className="sr-only">{ui.lab.panel.reset}</span>
+              {ui.lab.panel.restore}
             </p>
             <button type="button" onClick={reset} data-magnetic className="lab-btn">
-              RESET
+              {ui.lab.panel.reset}
             </button>
           </div>
         </div>

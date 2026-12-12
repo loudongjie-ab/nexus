@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { MaskedWords, Reveal, Rule } from '../components/Reveal'
 import { SceneCanvas } from '../components/SceneCanvas'
 import { labelOf, lightModes, schemes, shapes } from '../data/lab'
-import { site } from '../data/site'
 import { quality } from '../lib/device'
 import { useViewportPresence } from '../lib/hooks'
+import { useLang, useSite, useUI } from '../lib/i18n'
 import { clamp } from '../lib/math'
 import { useScenePointer } from '../lib/scenePointer'
 import { selectPaused, useAppStore } from '../store/app'
@@ -36,9 +36,10 @@ function useFps(active: boolean) {
 }
 
 function LabFallback() {
+  const ui = useUI()
   return (
     <div className="absolute inset-0 grid place-items-center bg-abyss">
-      <p className="eyebrow px-6 text-center">THE 3D PREVIEW NEEDS WEBGL — THE CONTROLS STILL DESCRIBE THE DEFAULT SCENE</p>
+      <p className="eyebrow px-6 text-center">{ui.lab.needsWebgl}</p>
     </div>
   )
 }
@@ -55,6 +56,9 @@ export function Playground() {
   const paused = useAppStore(selectPaused)
   const [broken, setBroken] = useState(false)
   const lab = useLabStore()
+  const site = useSite()
+  const ui = useUI()
+  const lang = useLang()
   const q = quality[tier]
   const { ref, near, visible } = useViewportPresence<HTMLDivElement>()
   const { pointer, handlers } = useScenePointer(true)
@@ -72,11 +76,11 @@ export function Playground() {
   }
 
   const readout: [string, string][] = [
-    ['SHAPE', labelOf(shapes, lab.shape)],
-    ['COLOR', labelOf(schemes, lab.scheme)],
-    ['LIGHTING', labelOf(lightModes, lab.light)],
-    ['PARTICLES', lab.particles.toLocaleString('en-US')],
-    ['SPEED', `${lab.speed.toFixed(2)}×`],
+    [ui.lab.readout.shape, labelOf(shapes, lab.shape, lang)],
+    [ui.lab.readout.color, labelOf(schemes, lab.scheme, lang)],
+    [ui.lab.readout.lighting, labelOf(lightModes, lab.light, lang)],
+    [ui.lab.readout.particles, lab.particles.toLocaleString(lang === 'zh' ? 'zh-CN' : 'en-US')],
+    [ui.lab.readout.speed, `${lab.speed.toFixed(2)}×`],
   ]
 
   return (
@@ -85,9 +89,12 @@ export function Playground() {
         <header className="grid grid-cols-12 items-end gap-x-6 gap-y-6">
           <Reveal className="col-span-12 md:col-span-2">
             <p data-reveal className="eyebrow text-chrome">
-              INTERACTIVE
-              <br />
-              PLAYGROUND — 03
+              {ui.lab.eyebrow.map((line, i) => (
+                <span key={line}>
+                  {i > 0 && <br />}
+                  {line}
+                </span>
+              ))}
             </p>
           </Reveal>
           <Reveal className="col-span-12 md:col-span-7">
@@ -103,7 +110,7 @@ export function Playground() {
               <span className="hidden lg:inline">{site.lab.intro}</span>
             </p>
             <p data-reveal className="eyebrow mt-4 md:text-right">
-              NOTHING HERE IS PRE-RENDERED
+              {ui.lab.nothingPreRendered}
             </p>
           </Reveal>
         </header>
@@ -140,12 +147,14 @@ export function Playground() {
                   {live ? (
                     <p className="caption eyebrow whitespace-nowrap text-chrome">
                       <span aria-hidden className="mr-3 inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-ion align-[1px]" />
-                      LIVE RENDER · {fps} FPS
+                      {ui.lab.livePrefix}
+                      {fps}
+                      {ui.lab.liveSuffix}
                     </p>
                   ) : (
-                    <p className="caption eyebrow whitespace-nowrap">STATIC PREVIEW</p>
+                    <p className="caption eyebrow whitespace-nowrap">{ui.lab.staticPreview}</p>
                   )}
-                  {live && <p className="caption eyebrow whitespace-nowrap">DRAG TO ROTATE</p>}
+                  {live && <p className="caption eyebrow whitespace-nowrap">{ui.lab.dragRotate}</p>}
                 </div>
               </div>
 
@@ -166,14 +175,14 @@ export function Playground() {
 
                 {live && (
                   <div className="flex items-center justify-end gap-2 md:p-4">
-                    <button type="button" onClick={() => zoom(1 / 1.25)} aria-label="Zoom out" data-cursor="link" className="lab-round">
+                    <button type="button" onClick={() => zoom(1 / 1.25)} aria-label={ui.lab.zoomOut} data-cursor="link" className="lab-round">
                       −
                     </button>
-                    <button type="button" onClick={() => zoom(1.25)} aria-label="Zoom in" data-cursor="link" className="lab-round">
+                    <button type="button" onClick={() => zoom(1.25)} aria-label={ui.lab.zoomIn} data-cursor="link" className="lab-round">
                       +
                     </button>
                     <button type="button" onClick={resetView} data-cursor="link" className="lab-round lab-round--wide">
-                      RESET VIEW
+                      {ui.lab.resetView}
                     </button>
                   </div>
                 )}

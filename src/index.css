@@ -12,7 +12,7 @@
   --color-aurora: #956bff;
   --color-chrome: #dce4ee;
 
-  --font-display: "Space Grotesk Variable", "Neue Haas Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Space Grotesk Variable", "Neue Haas Grotesk", "Helvetica Neue", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
   --font-body: "Inter Variable", "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
 
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);

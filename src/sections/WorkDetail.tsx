@@ -1,9 +1,9 @@
 import { useGSAP } from '@gsap/react'
 import { useEffect, useRef, useState } from 'react'
 import { WorkSceneHost } from '../components/WorkSceneHost'
-import { site } from '../data/site'
-import { works, type WorkId } from '../data/works'
+import type { WorkId } from '../data/works'
 import { gsap } from '../lib/gsap'
+import { useUI, useWorks } from '../lib/i18n'
 import { useAppStore } from '../store/app'
 
 /** `inset()` that matches a rectangle on screen: the overlay grows out of the cover. */
@@ -23,6 +23,8 @@ export function WorkDetail() {
   const openWork = useAppStore((s) => s.openWork)
   const closeWork = useAppStore((s) => s.closeWork)
   const reduced = useAppStore((s) => s.reduced)
+  const ui = useUI()
+  const works = useWorks()
   const [mounted, setMounted] = useState(false)
   const [current, setCurrent] = useState<WorkId>(works[0].id)
 
@@ -132,7 +134,7 @@ export function WorkDetail() {
       ref={root}
       role="dialog"
       aria-modal="true"
-      aria-label={`${work.title} — full view`}
+      aria-label={`${work.title} — ${ui.detail.viewAria}`}
       className="fixed inset-0 z-[70] bg-void"
       style={{ visibility: 'hidden', clipPath: 'inset(50% 50% 50% 50%)' }}
     >
@@ -146,17 +148,17 @@ export function WorkDetail() {
 
       <div className="gutter absolute inset-x-0 top-0 flex items-center justify-between pt-6 md:pt-8">
         <p data-detail="item" className="eyebrow">
-          {site.name} / SELECTED WORK
+          {ui.detail.eyebrow}
         </p>
         <button
           ref={closeBtn}
           type="button"
           onClick={closeWork}
-          data-cursor="CLOSE"
-          aria-label="Close work"
+          data-cursor={ui.detail.cursorClose}
+          aria-label={ui.detail.closeAria}
           className="eyebrow text-ink"
         >
-          CLOSE ✕
+          {ui.detail.close}
         </button>
       </div>
 
@@ -186,11 +188,11 @@ export function WorkDetail() {
             <div data-detail="item" className="flex flex-col gap-5 md:flex-row md:items-end md:justify-end md:gap-6">
               <dl className="flex gap-10">
                 <div>
-                  <dt className="eyebrow">YEAR</dt>
+                  <dt className="eyebrow">{ui.detail.year}</dt>
                   <dd className="tnum mt-1 whitespace-nowrap font-display text-sm text-ink">{work.year}</dd>
                 </div>
                 <div>
-                  <dt className="eyebrow">MEDIUM</dt>
+                  <dt className="eyebrow">{ui.detail.medium}</dt>
                   <dd className="mt-1 whitespace-nowrap font-display text-sm text-ink">{work.medium}</dd>
                 </div>
               </dl>
@@ -198,9 +200,9 @@ export function WorkDetail() {
                 <button
                   type="button"
                   onClick={() => step(-1)}
-                  data-cursor="PREV"
+                  data-cursor={ui.detail.cursorPrev}
                   data-magnetic
-                  aria-label="Previous work"
+                  aria-label={ui.detail.prevAria}
                   className="detail-nav"
                 >
                   ←
@@ -208,7 +210,7 @@ export function WorkDetail() {
                 <span className="eyebrow tnum whitespace-nowrap text-center">
                   {work.index} / {String(works.length).padStart(2, '0')}
                 </span>
-                <button type="button" onClick={() => step(1)} data-cursor="NEXT" data-magnetic aria-label="Next work" className="detail-nav">
+                <button type="button" onClick={() => step(1)} data-cursor={ui.detail.cursorNext} data-magnetic aria-label={ui.detail.nextAria} className="detail-nav">
                   →
                 </button>
               </div>
@@ -217,7 +219,7 @@ export function WorkDetail() {
 
           {/* Spans the whole sheet: it is wider than the meta column beside the text. */}
           <p data-detail="item" className="caption eyebrow hidden whitespace-nowrap text-right md:col-span-12 md:block">
-            DRAG TO ORBIT · MOVE TO DISTURB · ARROW KEYS TO BROWSE
+            {ui.detail.hint}
           </p>
         </div>
       </div>

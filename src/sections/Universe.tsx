@@ -1,7 +1,7 @@
 import { useGSAP } from '@gsap/react'
 import { useRef } from 'react'
-import { site } from '../data/site'
 import { gsap } from '../lib/gsap'
+import { useSite, useUI } from '../lib/i18n'
 import { useAppStore } from '../store/app'
 
 const SCHEDULE = [
@@ -19,7 +19,10 @@ export function UniverseSection() {
   const ref = useRef<HTMLElement>(null)
   const reduced = useAppStore((s) => s.reduced)
   const webgl = useAppStore((s) => s.webgl)
-  const { title, intro, chapters } = site.universe
+  const site = useSite()
+  const ui = useUI()
+  const { intro, chapters } = site.universe
+  const titleLines = site.universe.titleLines
 
   useGSAP(
     () => {
@@ -68,11 +71,12 @@ export function UniverseSection() {
     return (
       <section id="universe" className="gutter relative z-[2] py-[18vh]">
         <h2 className="font-display text-[clamp(2.4rem,7vw,7rem)] leading-[0.95] tracking-[-0.02em]">
-          ENTER THE
-          <br />
-          DIGITAL
-          <br />
-          UNIVERSE
+          {titleLines.map((line, i) => (
+            <span key={line}>
+              {i > 0 && <br />}
+              {line}
+            </span>
+          ))}
         </h2>
         <p className="mt-8 max-w-[38ch] text-[15px] leading-[1.8] text-mist">{intro}</p>
         <div className="mt-14 grid gap-10 md:grid-cols-3">
@@ -99,25 +103,26 @@ export function UniverseSection() {
         <div data-chapter="title" className="caption absolute left-0 top-[17%]">
           <p className="eyebrow mb-6 max-w-[46ch] text-chrome">{intro}</p>
           <h2 className="font-display text-[clamp(2.4rem,7.2vw,7.4rem)] leading-[0.95] tracking-[-0.025em] text-ink">
-            ENTER THE
-            <br />
-            DIGITAL
-            <br />
-            UNIVERSE
+            {titleLines.map((line, i) => (
+              <span key={line}>
+                {i > 0 && <br />}
+                {line}
+              </span>
+            ))}
           </h2>
         </div>
 
         {[0, 1, 2].map(chapter)}
 
         <div data-rail-wrap className="absolute inset-x-0 bottom-0 flex items-center gap-5 pb-8">
-          <span className="eyebrow">DEPARTURE</span>
+          <span className="eyebrow">{ui.universe.departure}</span>
           <div className="h-px flex-1 bg-ink/12">
             <div data-rail className="h-px w-full origin-left bg-chrome" />
           </div>
-          <span className="eyebrow">ARRIVAL</span>
+          <span className="eyebrow">{ui.universe.arrival}</span>
         </div>
       </div>
-      <span className="sr-only">{title}</span>
+      <span className="sr-only">{site.universe.title}</span>
     </section>
   )
 }
