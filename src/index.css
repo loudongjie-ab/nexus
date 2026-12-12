@@ -1,0 +1,504 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+   NEXUS — design tokens
+--------------------------------------------------------------------------- */
+@theme {
+  --color-void: #050609;
+  --color-abyss: #0a0d14;
+  --color-ink: #f2f2f2;
+  --color-mist: #858a99;
+  --color-ion: #48c8ff;
+  --color-aurora: #956bff;
+  --color-chrome: #dce4ee;
+
+  --font-display: "Space Grotesk Variable", "Neue Haas Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Inter Variable", "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-smooth: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --text-mega: clamp(4.5rem, 18vw, 19rem);
+}
+
+/* ---------------------------------------------------------------------------
+   Base
+--------------------------------------------------------------------------- */
+@layer base {
+  html {
+    background: var(--color-void);
+    -webkit-text-size-adjust: 100%;
+    scrollbar-width: thin;
+    scrollbar-color: #262a36 #050609;
+  }
+  body {
+    background: var(--color-void);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+  ::selection {
+    background: var(--color-chrome);
+    color: var(--color-void);
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 1px solid var(--color-chrome);
+    outline-offset: 4px;
+  }
+  html.is-locked,
+  html.is-locked body {
+    overflow: hidden;
+  }
+  /* The native cursor only disappears once the custom one is really running. */
+  @media (pointer: fine) {
+    html.has-cursor,
+    html.has-cursor * {
+      cursor: none !important;
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Shared atoms
+--------------------------------------------------------------------------- */
+@layer components {
+  .eyebrow {
+    font-family: var(--font-display);
+    font-size: 0.6875rem;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--color-mist);
+  }
+  .hairline {
+    height: 1px;
+    background: color-mix(in srgb, var(--color-ink) 12%, transparent);
+  }
+  /* Text that floats over live 3D: a soft pool of darkness behind every block
+     and a halo around every glyph. Neither fights with GSAP's transforms. */
+  .caption {
+    text-shadow:
+      0 0 2px #050609,
+      0 0 10px #050609,
+      0 0 24px rgba(5, 6, 9, 0.9),
+      0 0 44px rgba(5, 6, 9, 0.7);
+  }
+  .caption::before {
+    content: '';
+    position: absolute;
+    inset: -3rem -4rem;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(closest-side, rgba(5, 6, 9, 0.8), rgba(5, 6, 9, 0));
+  }
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+  .gutter {
+    padding-inline: clamp(1.25rem, 4vw, 4rem);
+  }
+  /* Grain sits above everything, below nothing interactive. */
+  .grain {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    pointer-events: none;
+    opacity: 0.055;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 240px 240px;
+  }
+  /* Every live scene fills its host, whatever size the surrounding layout picks.
+     Only the canvas wrapper is stretched: HUD elements inside the host keep their own position. */
+  [data-scene] .scene-canvas {
+    position: absolute;
+    inset: 0;
+  }
+  [data-scene] canvas {
+    width: 100% !important;
+    height: 100% !important;
+  }
+  .nav-link {
+    position: relative;
+    padding-block: 4px;
+  }
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform 0.6s var(--ease-expo);
+  }
+  .nav-link:hover::after {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+  @keyframes scroll-pulse {
+    0% {
+      transform: scaleX(0);
+      transform-origin: left center;
+    }
+    45% {
+      transform: scaleX(1);
+      transform-origin: left center;
+    }
+    55% {
+      transform: scaleX(1);
+      transform-origin: right center;
+    }
+    100% {
+      transform: scaleX(0);
+      transform-origin: right center;
+    }
+  }
+  .scroll-line {
+    display: inline-block;
+    width: 3.5rem;
+    height: 1px;
+    background: var(--color-chrome);
+    animation: scroll-pulse 2.8s var(--ease-smooth) infinite;
+  }
+  /* "OPEN WORK" on a cover: the underline completes and the arrow steps forward */
+  .work-open-line {
+    transform: scaleX(0.28);
+    transform-origin: left center;
+    transition: transform 0.7s var(--ease-expo);
+  }
+  .group:hover .work-open-line {
+    transform: scaleX(1);
+  }
+  .work-open-arrow {
+    transition: transform 0.7s var(--ease-expo);
+  }
+  .group:hover .work-open-arrow {
+    transform: translateX(0.5rem);
+  }
+  /* round previous / next buttons in the full-screen work view */
+  .detail-nav {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border: 1px solid color-mix(in srgb, var(--color-ink) 24%, transparent);
+    border-radius: 50%;
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    transition:
+      background-color 0.5s var(--ease-expo),
+      color 0.5s var(--ease-expo),
+      border-color 0.5s var(--ease-expo),
+      transform 0.5s var(--ease-expo);
+  }
+  .detail-nav:hover {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-void);
+  }
+  .detail-nav:active {
+    transform: scale(0.92);
+  }
+  /* laboratory controls */
+  .lab-option {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid color-mix(in srgb, var(--color-ink) 14%, transparent);
+    color: var(--color-mist);
+    font-family: var(--font-display);
+    font-size: 0.6875rem;
+    letter-spacing: 0.16em;
+    text-align: left;
+    transition:
+      background-color 0.5s var(--ease-expo),
+      color 0.5s var(--ease-expo),
+      border-color 0.5s var(--ease-expo);
+  }
+  .lab-option:hover {
+    border-color: color-mix(in srgb, var(--color-ink) 45%, transparent);
+    color: var(--color-ink);
+  }
+  .lab-option.is-active {
+    border-color: var(--color-ink);
+    background: var(--color-ink);
+    color: var(--color-void);
+  }
+  .lab-option:active {
+    transform: scale(0.985);
+  }
+  .lab-swatch {
+    flex: none;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgba(242, 242, 242, 0.18);
+  }
+  .lab-btn {
+    width: 100%;
+    padding: 0.95rem 1rem;
+    border: 1px solid color-mix(in srgb, var(--color-ink) 22%, transparent);
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    letter-spacing: 0.24em;
+    text-indent: 0.24em;
+    transition:
+      background-color 0.5s var(--ease-expo),
+      color 0.5s var(--ease-expo),
+      border-color 0.5s var(--ease-expo),
+      transform 0.3s var(--ease-expo);
+  }
+  .lab-btn:hover {
+    border-color: var(--color-ink);
+    background: color-mix(in srgb, var(--color-ink) 10%, transparent);
+  }
+  .lab-btn--primary {
+    border-color: var(--color-ink);
+    background: var(--color-ink);
+    color: var(--color-void);
+  }
+  .lab-btn--primary:hover {
+    background: var(--color-chrome);
+  }
+  .lab-btn:active {
+    transform: scale(0.97);
+  }
+  .lab-round {
+    display: grid;
+    place-items: center;
+    height: 2.25rem;
+    min-width: 2.25rem;
+    padding-inline: 0.6rem;
+    border: 1px solid color-mix(in srgb, var(--color-ink) 26%, transparent);
+    border-radius: 999px;
+    background: rgba(5, 6, 9, 0.55);
+    backdrop-filter: blur(10px);
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-size: 0.6875rem;
+    letter-spacing: 0.2em;
+    transition:
+      background-color 0.45s var(--ease-expo),
+      color 0.45s var(--ease-expo),
+      border-color 0.45s var(--ease-expo),
+      transform 0.3s var(--ease-expo);
+  }
+  .lab-round:hover {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-void);
+  }
+  .lab-round:active {
+    transform: scale(0.92);
+  }
+  /* Two slow lights crossing the contact section. Transform-only, so they
+     stay on the compositor; the reduced-motion rule freezes them in place. */
+  .contact-light {
+    position: absolute;
+    width: 62vw;
+    height: 62vw;
+    border-radius: 50%;
+    filter: blur(90px);
+    will-change: transform;
+    animation: light-drift-a 28s var(--ease-smooth) infinite alternate;
+  }
+  .contact-light--ion {
+    left: -14%;
+    top: -12%;
+    opacity: 0.15;
+    background: radial-gradient(circle, var(--color-ion), transparent 62%);
+  }
+  .contact-light--aurora {
+    right: -18%;
+    bottom: -26%;
+    opacity: 0.13;
+    background: radial-gradient(circle, var(--color-aurora), transparent 62%);
+    animation-name: light-drift-b;
+    animation-duration: 36s;
+  }
+  @keyframes light-drift-a {
+    to {
+      transform: translate3d(22vw, 18vh, 0) scale(1.18);
+    }
+  }
+  @keyframes light-drift-b {
+    to {
+      transform: translate3d(-20vw, -16vh, 0) scale(1.22);
+    }
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Cursor
+--------------------------------------------------------------------------- */
+.cursor {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  pointer-events: none;
+}
+.cursor > * {
+  position: fixed;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+.cursor__glow {
+  width: 34rem;
+  height: 34rem;
+  margin: -17rem 0 0 -17rem;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(72, 200, 255, 0.16), rgba(149, 107, 255, 0.07) 38%, transparent 68%);
+  mix-blend-mode: screen;
+  transition: opacity 0.6s ease;
+}
+.cursor__dot {
+  width: 5px;
+  height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  border-radius: 50%;
+  background: var(--color-ink);
+  mix-blend-mode: difference;
+  transition: opacity 0.3s ease;
+}
+.cursor__ring {
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border: 1px solid color-mix(in srgb, var(--color-ink) 55%, transparent);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  transition:
+    width 0.45s var(--ease-expo),
+    height 0.45s var(--ease-expo),
+    margin 0.45s var(--ease-expo),
+    background-color 0.45s var(--ease-expo),
+    border-color 0.45s var(--ease-expo),
+    opacity 0.3s ease;
+}
+.cursor__label {
+  font-family: var(--font-display);
+  font-size: 9px;
+  letter-spacing: 0.24em;
+  text-indent: 0.24em;
+  color: var(--color-void);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.cursor.is-link .cursor__ring {
+  width: 52px;
+  height: 52px;
+  margin: -26px 0 0 -26px;
+  border-color: color-mix(in srgb, var(--color-ink) 85%, transparent);
+}
+.cursor.is-label .cursor__ring {
+  width: 84px;
+  height: 84px;
+  margin: -42px 0 0 -42px;
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+}
+.cursor.is-label .cursor__label {
+  opacity: 1;
+}
+/* the disc is its own centre */
+.cursor.is-label .cursor__dot {
+  opacity: 0;
+}
+.cursor.is-hidden .cursor__ring,
+.cursor.is-hidden .cursor__dot,
+.cursor.is-hidden .cursor__glow {
+  opacity: 0;
+}
+
+/* ---------------------------------------------------------------------------
+   Range input (laboratory)
+--------------------------------------------------------------------------- */
+.range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 24px;
+  background: transparent;
+  --fill: 0%;
+}
+.range::-webkit-slider-runnable-track {
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    var(--color-chrome) 0,
+    var(--color-chrome) var(--fill),
+    color-mix(in srgb, var(--color-ink) 16%, transparent) var(--fill)
+  );
+}
+.range::-moz-range-track {
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    var(--color-chrome) 0,
+    var(--color-chrome) var(--fill),
+    color-mix(in srgb, var(--color-ink) 16%, transparent) var(--fill)
+  );
+}
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: var(--color-ink);
+  border: 1px solid var(--color-void);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-ink) 40%, transparent);
+  transition: transform 0.3s var(--ease-expo);
+}
+.range::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--color-ink);
+  border: 1px solid var(--color-void);
+}
+.range:hover::-webkit-slider-thumb,
+.range:active::-webkit-slider-thumb {
+  transform: scale(1.5);
+}
+
+/* ---------------------------------------------------------------------------
+   Reduced motion: every CSS animation stops, content is simply present.
+--------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .cursor {
+    display: none;
+  }
+}

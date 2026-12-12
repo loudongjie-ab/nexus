@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#050609" />
+    <meta
+      name="description"
+      content="NEXUS — Beyond Reality. An exploration of digital art, technology and imagination."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>NEXUS — Beyond Reality</title>
+    <script>
+      // TEMP-DEV-HOOK: collects console errors during development. Removed before delivery.
+      window.__nexusErrors = [];
+      (function () {
+        var push = function (kind, msg) {
+          window.__nexusErrors.push(kind + ': ' + String(msg).slice(0, 1800));
+        };
+        window.addEventListener('error', function (e) {
+          push('error', (e.message || '') + ' @' + (e.filename || '') + ':' + (e.lineno || ''));
+        });
+        window.addEventListener('unhandledrejection', function (e) {
+          push('rejection', e.reason && (e.reason.stack || e.reason.message || e.reason));
+        });
+        ['error', 'warn'].forEach(function (level) {
+          var orig = console[level];
+          console[level] = function () {
+            var text = Array.prototype.map
+              .call(arguments, function (a) {
+                try {
+                  if (typeof a === 'string') return a;
+                  if (a && a.stack) return String(a.stack);
+                  return typeof a === 'object' ? JSON.stringify(a).slice(0, 300) : String(a);
+                } catch (err) {
+                  return String(a);
+                }
+              })
+              .join(' ');
+            push('console.' + level, text);
+            orig.apply(console, arguments);
+          };
+        });
+      })();
+    </script>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #050609;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
