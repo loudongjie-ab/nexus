@@ -73,11 +73,9 @@ Site-wide text and links: name, tagline, navigation, universe chapters, work
 section titles, about section (six capabilities, skills), contact section and
 footer.
 
-The profile is filled in (name, role and location); anything still written in
-`[BRACKETS]` is a placeholder to replace (Chinese uses `[占位符]`):
-
-- `about.creator.statement` and `about.creator.bio` are still placeholders —
-  the two lines that describe the practice in the creator's own words.
+The profile is filled in (name, role, location, statement, bio). Edit
+`about.creator` in both `site.ts` and `site.zh.ts` to change it; any value still
+written in `[BRACKETS]` (Chinese `[占位符]`) is a placeholder to replace.
 - `contact.email`, `contact.social[]`, `contact.portfolio` — a filled `href`
   makes the entry a real link with the hover letter-wave. A plain handle
   (WeChat ID, Douyin ID) stays readable without a fake link; only handles still

@@ -66,8 +66,9 @@ export const site = {
       name: 'LOUDONGJIE',
       role: 'AI ENTHUSIAST',
       location: 'HANGZHOU, CHINA',
-      statement: '[Replace this line with a one-sentence statement about your practice.]',
-      bio: '[Replace this paragraph with a short introduction: what you create, the tools you work with, and what drives the work. Two or three sentences are enough.]',
+      statement:
+        'I believe imagination should be a place you can walk into, so I use AI, shaders and real-time graphics to turn what I see in my head into spaces you can enter.',
+      bio: "I'm Loudongjie, an AI enthusiast based in Hangzhou. Most of my days go into one question: how can AI take part in making things — from generating images and hand-writing shaders to letting three-dimensional scenes breathe in real time inside a browser. NEXUS gathers those experiments in one place: not a résumé, but a map that is still being drawn.",
     },
     capabilities: [
       { label: 'CREATIVE THINKING', note: 'Concept before pixels.' },
