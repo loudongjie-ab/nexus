@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:pages": "tsc --noEmit && vite build --base=/nexus/",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit"
   },

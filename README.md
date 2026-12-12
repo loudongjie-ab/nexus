@@ -26,6 +26,25 @@ npm run typecheck # tsc --noEmit only
 server-side code). Fonts and the favicon are bundled locally, so no external
 requests are made at runtime.
 
+## Live site (GitHub Pages)
+
+- **Live URL:** <https://loudongjie-ab.github.io/nexus/>
+- **Repository:** <https://github.com/loudongjie-ab/nexus>
+- The live site is served from the `gh-pages` branch (classic GitHub Pages, no
+  Actions workflow). Source lives on `main`.
+
+GitHub Pages hosts the project under `/nexus/`, so the build needs that base
+path — use the dedicated script and publish its output to `gh-pages`:
+
+```bash
+npm run build:pages   # tsc + vite build --base=/nexus/  → dist/
+```
+
+To update the live site, rebuild, replace the contents of the `gh-pages` branch
+with `dist/` (keep the `.nojekyll` file) and push. No changes are needed in the
+source for the base path; `npm run build` still produces a root-relative build
+for local use.
+
 ## Development-only switches
 
 These exist only to inspect edge cases while running `npm run dev`. They are
