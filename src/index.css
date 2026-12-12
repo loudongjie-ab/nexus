@@ -414,13 +414,16 @@
   border-color: color-mix(in srgb, var(--color-ink) 85%, transparent);
 }
 .cursor.is-label .cursor__ring {
-  width: 84px;
-  height: 84px;
-  margin: -42px 0 0 -42px;
+  width: 56px;
+  height: 56px;
+  margin: -28px 0 0 -28px;
   background: var(--color-ink);
   border-color: var(--color-ink);
 }
 .cursor.is-label .cursor__label {
+  font-size: 8px;
+  letter-spacing: 0.2em;
+  text-indent: 0.2em;
   opacity: 1;
 }
 /* the disc is its own centre */
