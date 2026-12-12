@@ -61,11 +61,11 @@ export const site = {
 
   about: {
     title: 'BEHIND THE CREATION.',
-    // ---- placeholder profile: replace freely --------------------------------
+    // ---- profile -----------------------------------------------------------
     creator: {
-      name: '[YOUR NAME]',
-      role: '[DIGITAL ARTIST / CREATIVE DEVELOPER]',
-      location: '[CITY, COUNTRY]',
+      name: 'LOUDONGJIE',
+      role: 'AI ENTHUSIAST',
+      location: 'HANGZHOU, CHINA',
       statement: '[Replace this line with a one-sentence statement about your practice.]',
       bio: '[Replace this paragraph with a short introduction: what you create, the tools you work with, and what drives the work. Two or three sentences are enough.]',
     },

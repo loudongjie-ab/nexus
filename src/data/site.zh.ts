@@ -56,11 +56,11 @@ export const siteZh: Site = {
 
   about: {
     title: '创作背后。',
-    // ---- placeholder profile: replace freely --------------------------------
+    // ---- profile -----------------------------------------------------------
     creator: {
-      name: '[你的名字]',
-      role: '[数字艺术家 / 创意开发者]',
-      location: '[城市，国家]',
+      name: '漏洞结',
+      role: 'AI 爱好者',
+      location: '杭州，中国',
       statement: '[用一句话写下你的创作理念。]',
       bio: '[用两三句话介绍你的创作：你做什么、用什么工具、为什么而做。]',
     },
