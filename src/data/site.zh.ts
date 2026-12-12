@@ -89,15 +89,12 @@ export const siteZh: Site = {
   contact: {
     title: '一起创造不可能。',
     intro: '欢迎合作、委托，以及从未有人尝试过的实验。',
-    email: { label: '邮箱', handle: '[YOUR@EMAIL.COM]', href: '' },
+    email: { label: '邮箱', handle: 'loudongjie74@gmail.com', href: 'mailto:loudongjie74@gmail.com' },
     social: [
-      { label: '微信', handle: '[你的微信号]', href: '' },
-      { label: '微博', handle: '[@你的微博]', href: '' },
-      { label: '小红书', handle: '[@你的小红书]', href: '' },
-      { label: '哔哩哔哩', handle: '[你的B站UID]', href: '' },
-      { label: '抖音', handle: '[@你的抖音]', href: '' },
+      { label: '微信', handle: 'lou-_-dj', href: '' },
+      { label: '抖音', handle: '31990476660', href: '' },
     ],
-    portfolio: { label: '作品集', handle: '[YOUR-PORTFOLIO.COM]', href: '' },
+    portfolio: { label: '作品集', handle: '制作中', href: '' },
   },
 
   footer: {

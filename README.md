@@ -77,13 +77,13 @@ Everything personal is an obvious placeholder in `[BRACKETS]` (Chinese uses
 `[占位符]`):
 
 - `about.creator` — name, role, location, statement, bio
-- `contact.email`, `contact.social[]`, `contact.portfolio` — `href: ''` renders
-  the handle as an honest "not linked yet" state instead of a dead link. Fill
-  in `href` and the entry becomes a real link with the hover letter-wave.
-- Social links are set up for Chinese platforms (WeChat, Weibo, Xiaohongshu,
-  Bilibili, Douyin). Add, remove or relabel entries in both `site.ts` and
-  `site.zh.ts`; WeChat has no public URL, so it stays an unlinked handle unless
-  you put a `weixin://` or QR-page link in `href`.
+- `contact.email`, `contact.social[]`, `contact.portfolio` — a filled `href`
+  makes the entry a real link with the hover letter-wave. A plain handle
+  (WeChat ID, Douyin ID) stays readable without a fake link; only handles still
+  written as `[PLACEHOLDER]` show the "not linked yet" hint. The current
+  configuration is email + WeChat + Douyin, with the portfolio marked
+  "IN PROGRESS / 制作中"; add, remove or relabel entries in both `site.ts` and
+  `site.zh.ts`.
 
 ### `src/data/works.ts` (and `works.zh.ts`)
 

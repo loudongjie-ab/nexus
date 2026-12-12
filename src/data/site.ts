@@ -94,17 +94,14 @@ export const site = {
   contact: {
     title: "LET'S CREATE SOMETHING IMPOSSIBLE.",
     intro: 'Open for collaborations, commissions and experiments that have never been tried before.',
-    // Leave `href` empty until configured: the UI then shows the link as an
-    // unconfigured placeholder instead of pointing somewhere that does not exist.
-    email: { label: 'EMAIL', handle: '[YOUR@EMAIL.COM]', href: '' },
+    // Leave `href` empty until configured: the UI then shows the handle as an
+    // unlinked value instead of pointing somewhere that does not exist.
+    email: { label: 'EMAIL', handle: 'loudongjie74@gmail.com', href: 'mailto:loudongjie74@gmail.com' },
     social: [
-      { label: 'WECHAT', handle: '[WECHAT ID]', href: '' },
-      { label: 'WEIBO', handle: '[@YOUR_WEIBO]', href: '' },
-      { label: 'XIAOHONGSHU', handle: '[@YOUR_XIAOHONGSHU]', href: '' },
-      { label: 'BILIBILI', handle: '[YOUR_BILIBILI_UID]', href: '' },
-      { label: 'DOUYIN', handle: '[@YOUR_DOUYIN]', href: '' },
+      { label: 'WECHAT', handle: 'lou-_-dj', href: '' },
+      { label: 'DOUYIN', handle: '31990476660', href: '' },
     ] as ExternalLink[],
-    portfolio: { label: 'PORTFOLIO', handle: '[YOUR-PORTFOLIO.COM]', href: '' } as ExternalLink,
+    portfolio: { label: 'PORTFOLIO', handle: 'IN PROGRESS', href: '' } as ExternalLink,
   },
 
   footer: {

@@ -6,16 +6,22 @@ import { useAppStore } from '../store/app'
 
 type LinkSpec = { label: string; handle: string; href: string }
 
+/** A handle still written as `[PLACEHOLDER]` has not been configured yet. */
+const isPlaceholder = (handle: string) => /^\s*\[[^\]]+\]\s*$/.test(handle)
+
 /**
  * One contact link. Hovering sends a wave through its letters: each character
- * lifts and tilts a moment after the previous one. A link whose `href` has not
- * been configured yet is shown honestly as unlinked, with a note on where to set it.
+ * lifts and tilts a moment after the previous one. A configured `href` makes it
+ * a real link; a plain handle (a WeChat ID, for instance) stays readable and
+ * unlinked, and only `[placeholder]` handles ask to be filled in.
  */
 function FlowLink({ link }: { link: LinkSpec }) {
   const ref = useRef<HTMLAnchorElement & HTMLSpanElement>(null)
   const reduced = useAppStore((s) => s.reduced)
   const ui = useUI()
-  const chars = useMemo(() => [...link.handle], [link.handle])
+  // A normal space inside an inline-block collapses; nbsp keeps the word gap.
+  const chars = useMemo(() => [...link.handle].map((char) => (char === ' ' ? '\u00a0' : char)), [link.handle])
+  const pending = isPlaceholder(link.handle)
 
   const wave = () => {
     if (reduced || !ref.current) return
@@ -65,15 +71,19 @@ function FlowLink({ link }: { link: LinkSpec }) {
               >
                 {text}
               </span>
-              <span className="mt-2 block font-display text-[10px] tracking-[0.22em] text-mist/70 transition-opacity duration-500 md:opacity-0 md:group-hover/link:opacity-100">
-                {ui.contact.notLinked}
-              </span>
+              {pending && (
+                <span className="mt-2 block font-display text-[10px] tracking-[0.22em] text-mist/70 transition-opacity duration-500 md:opacity-0 md:group-hover/link:opacity-100">
+                  {ui.contact.notLinked}
+                </span>
+              )}
             </>
           )}
         </p>
-        <p aria-hidden className="col-span-1 text-right font-display text-[clamp(1.5rem,3.4vw,3.25rem)] leading-[1.1] text-mist transition-all duration-700 ease-expo group-hover/link:translate-x-1 group-hover/link:text-chrome">
-          ↗
-        </p>
+        {link.href && (
+          <p aria-hidden className="col-span-1 text-right font-display text-[clamp(1.5rem,3.4vw,3.25rem)] leading-[1.1] text-mist transition-all duration-700 ease-expo group-hover/link:translate-x-1 group-hover/link:text-chrome">
+            ↗
+          </p>
+        )}
       </div>
     </div>
   )
@@ -154,7 +164,8 @@ function FlowLinkInline({ link }: { link: LinkSpec }) {
   const ref = useRef<HTMLAnchorElement & HTMLSpanElement>(null)
   const reduced = useAppStore((s) => s.reduced)
   const ui = useUI()
-  const chars = useMemo(() => [...link.handle], [link.handle])
+  // A normal space inside an inline-block collapses; nbsp keeps the word gap.
+  const chars = useMemo(() => [...link.handle].map((char) => (char === ' ' ? '\u00a0' : char)), [link.handle])
 
   const wave = () => {
     if (reduced || !ref.current) return
@@ -199,7 +210,7 @@ function FlowLinkInline({ link }: { link: LinkSpec }) {
     <span
       aria-disabled="true"
       onPointerEnter={wave}
-      title={ui.contact.notLinked}
+      title={isPlaceholder(link.handle) ? ui.contact.notLinked : undefined}
       className={`${cls} cursor-default text-mist hover:text-chrome`}
     >
       {text}
