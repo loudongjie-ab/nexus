@@ -95,31 +95,38 @@ export function UniverseSection() {
 
   return (
     <section id="universe" ref={ref} className="relative z-[2] h-[420vh]">
-      <div className="gutter sticky top-0 h-svh overflow-hidden">
-        {/* text sits on top of live 3D: soft scrims keep it readable without hiding the scene */}
+      <div className="sticky top-0 h-svh overflow-hidden">
+        {/* full-bleed scrims: text sits on top of live 3D and needs to stay readable */}
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-void/90 via-void/45 to-transparent" />
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-void/90 via-void/45 to-transparent" />
 
-        <div data-chapter="title" className="caption absolute left-0 top-[17%]">
-          <p className="eyebrow mb-6 max-w-[46ch] text-chrome">{intro}</p>
-          <h2 className="font-display text-[clamp(2.4rem,7.2vw,7.4rem)] leading-[0.95] tracking-[-0.025em] text-ink">
-            {titleLines.map((line, i) => (
-              <span key={line}>
-                {i > 0 && <br />}
-                {line}
-              </span>
-            ))}
-          </h2>
-        </div>
+        {/* The gutter is an ancestor of the positioned layer on purpose: absolutely
+            positioned captions sit against their padding box, so without it they
+            would ignore the page gutter and touch the screen edges. */}
+        <div className="gutter h-full">
+          <div className="relative h-full">
+            <div data-chapter="title" className="caption absolute left-0 top-[17%]">
+              <p className="eyebrow mb-6 max-w-[46ch] text-chrome">{intro}</p>
+              <h2 className="font-display text-[clamp(2.4rem,7.2vw,7.4rem)] leading-[0.95] tracking-[-0.025em] text-ink">
+                {titleLines.map((line, i) => (
+                  <span key={line}>
+                    {i > 0 && <br />}
+                    {line}
+                  </span>
+                ))}
+              </h2>
+            </div>
 
-        {[0, 1, 2].map(chapter)}
+            {[0, 1, 2].map(chapter)}
 
-        <div data-rail-wrap className="absolute inset-x-0 bottom-0 flex items-center gap-5 pb-8">
-          <span className="eyebrow">{ui.universe.departure}</span>
-          <div className="h-px flex-1 bg-ink/12">
-            <div data-rail className="h-px w-full origin-left bg-chrome" />
+            <div data-rail-wrap className="absolute inset-x-0 bottom-0 flex items-center gap-5 pb-8">
+              <span className="eyebrow">{ui.universe.departure}</span>
+              <div className="h-px flex-1 bg-ink/12">
+                <div data-rail className="h-px w-full origin-left bg-chrome" />
+              </div>
+              <span className="eyebrow">{ui.universe.arrival}</span>
+            </div>
           </div>
-          <span className="eyebrow">{ui.universe.arrival}</span>
         </div>
       </div>
       <span className="sr-only">{site.universe.title}</span>
