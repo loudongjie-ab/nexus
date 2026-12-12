@@ -6,6 +6,7 @@ import { quality, type Tier } from '../../lib/device'
 import { Effects } from '../Effects'
 import { FirstFrame } from '../FirstFrame'
 import { Studio } from '../Studio'
+import { AdaptiveResolution } from './AdaptiveResolution'
 import { CameraRig } from './CameraRig'
 import { HeroParticles } from './HeroParticles'
 import { HeroSculpture } from './HeroSculpture'
@@ -60,6 +61,7 @@ export function WorldScene({ tier, reduced, siteName }: { tier: Tier; reduced: b
 
       <CameraRig reduced={reduced} />
       <Effects bloom={0.85} smaa={q.smaa} />
+      <AdaptiveResolution />
       <FirstFrame />
     </>
   )
